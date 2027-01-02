@@ -83,7 +83,7 @@ jobs:
           -- RunConfiguration.TreatNoTestsAsError=true
       - name: Check that the neutral projects restore without GTK dependencies
         run: |
-          jq -se 'all(.[].libraries | keys[]; test("^(GirCore[.]|.*[.]Gtk4/)"; "i") | not)' \
+          jq -se 'all(.[].libraries | keys[]; test("^(GirCore[.]|.*[.]Gtk4/|LiMa([.]Essentials)?/)"; "i") | not)' \
             ZXing.Net.MAUI/obj/project.assets.json ZXing.Net.MAUI.Controls/obj/project.assets.json
       - name: Run all tests including GTK view handlers
         env:

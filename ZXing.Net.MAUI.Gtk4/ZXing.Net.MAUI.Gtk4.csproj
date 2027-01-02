@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
+		<LiMaVersion>0.0.1--date20261230-0524.git-f648707</LiMaVersion>
 		<PackageId>ZXing.Net.MAUI.Gtk4</PackageId>
 		<Title>ZXing.Net.MAUI for GTK4</Title>
 		<Description>Barcode generation and still-image decoding for .NET MAUI on Linux with GTK4.</Description>
@@ -17,7 +18,8 @@
 		<ProjectReference Include="..\ZXing.Net.MAUI\ZXing.Net.MAUI.csproj" />
 		<ProjectReference Include="..\ZXing.Net.MAUI.Controls\ZXing.Net.MAUI.Controls.csproj" />
 		<!-- Linux app projects reference the backend directly for its build and packaging targets. -->
-		<PackageReference Include="Microsoft.Maui.Platforms.Linux.Gtk4" Version="0.1.0-preview.19.26623.4" PrivateAssets="contentfiles;analyzers;build;buildTransitive" />
+		<PackageReference Include="LiMa" Version="$(LiMaVersion)" PrivateAssets="contentfiles;analyzers;build;buildTransitive" />
+		<PackageReference Include="LiMa.Essentials" Version="$(LiMaVersion)" PrivateAssets="contentfiles;analyzers;build;buildTransitive" />
 		<None Include="..\README.md" Pack="true" PackagePath="" Link="README.md" />
 	</ItemGroup>
 </Project>

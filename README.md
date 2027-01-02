@@ -76,7 +76,7 @@ Windows is not supported at this time for barcode scanning. You can however use 
 
 #### Linux (GTK4)
 
-In your `net10.0` Linux app project, reference **`ZXing.Net.MAUI.Gtk4`** and [Microsoft.Maui.Platforms.Linux.Gtk4](https://www.nuget.org/packages/Microsoft.Maui.Platforms.Linux.Gtk4). The add-on brings in the existing `ZXing.Net.Maui.Controls` package, so shared views and XAML do not change. Keep both GTK4 references in the Linux project: the core and Controls packages alone do not pull in GTK or GirCore.
+In your `net10.0` Linux app project, reference **`ZXing.Net.MAUI.Gtk4`** and [LiMa](https://www.nuget.org/packages/LiMa). The add-on brings in the existing `ZXing.Net.Maui.Controls` package, so shared views and XAML do not change. Keep both GTK4 references in the Linux project: the core and Controls packages alone do not pull in GTK or GirCore.
 
 Use `UseBarcodeReaderGtk4()` **instead of** `UseBarcodeReader()` in the Linux app:
 
