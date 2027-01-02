@@ -1,71 +1,51 @@
-name: .NET Core
+name: Build and publish NuGet packages
 
 on:
   pull_request:
   push:
-  release:
-    types: [published]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    name: Build
-    env:
-      NUPKG_MAJOR: 0.999
-
+  pack:
+    name: Pack
     runs-on: windows-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@v2
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: '10.0.x'
-    - name: Setup NuGet 5.x
-      uses: nuget/setup-nuget@v1
-      with:
-        nuget-version: '5.x'
-    - name: Setup MAUI
-      shell: pwsh
-      run: |
-        & dotnet workload install maui ios android maccatalyst
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Setup MAUI
+        run: dotnet workload install maui ios android maccatalyst
+      - name: Build and pack the three libraries
+        shell: pwsh
+        run: |
+          $version = "0.999.0-ci$env:GITHUB_RUN_ID"
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $tagVersion = ($env:GITHUB_REF_NAME -replace '^v', '') -as [semver]
+            if ($tagVersion) { $version = $tagVersion.ToString() }
+          }
 
-    - name: Build
-      run: dotnet build --configuration Release --verbosity normal
-    - name: Package NuGets
-      shell: pwsh
-      run: |
-        $VERSION="$env:NUPKG_MAJOR-ci$env:GITHUB_RUN_ID"
-        if ($env:GITHUB_EVENT_NAME -eq "release") {
-          $VERSION = $env:GITHUB_REF.Substring($env:GITHUB_REF.LastIndexOf('/') + 1)
-        }
-        echo "PACKAGE VERSION: $VERSION"
+          dotnet build -c Release -p:Version=$version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-        New-Item -ItemType Directory -Force -Path .\artifacts
-        
-        # Pack with --no-build since we already built, and add error handling
-        Write-Host "Packing ZXing.Net.MAUI..."
-        dotnet pack --output ./artifacts --configuration Release --no-build --verbosity normal -p:Version=$VERSION -p:PackageVersion=$VERSION ./ZXing.Net.MAUI/ZXing.Net.MAUI.csproj
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        
-        Write-Host "Packing ZXing.Net.MAUI.Controls..."
-        dotnet pack --output ./artifacts --configuration Release --no-build --verbosity normal -p:Version=$VERSION -p:PackageVersion=$VERSION ./ZXing.Net.MAUI.Controls/ZXing.Net.MAUI.Controls.csproj
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-        Write-Host "Packing ZXing.Net.MAUI.Gtk4..."
-        dotnet pack --output ./artifacts --configuration Release --no-build --verbosity normal -p:Version=$VERSION -p:PackageVersion=$VERSION ./ZXing.Net.MAUI.Gtk4/ZXing.Net.MAUI.Gtk4.csproj
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-    - name: Artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: NuGet
-        path: ./artifacts
+          foreach ($project in 'ZXing.Net.MAUI', 'ZXing.Net.MAUI.Controls', 'ZXing.Net.MAUI.Gtk4') {
+            dotnet pack "$project/$project.csproj" -c Release --no-build -o ./artifacts -p:Version=$version
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if ((Get-ChildItem ./artifacts/ZXing.Net.LiMa*.nupkg).Count -ne 3) {
+            throw 'Expected three ZXing.Net.LiMa packages.'
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: NuGet
+          path: ./artifacts/ZXing.Net.LiMa*.nupkg
+          if-no-files-found: error
 
   linux-tests:
     name: Test on Linux (GTK4)
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-dotnet@v5
@@ -93,20 +73,32 @@ jobs:
           -- RunConfiguration.TreatNoTestsAsError=true
 
   publish:
-    name: Publish
-    needs: [build, linux-tests]
-    runs-on: windows-latest
-    if: github.event_name == 'release'
+    name: Publish to NuGet.org
+    needs: [pack, linux-tests]
+    if: >-
+      github.repository_owner == 'nblockchain' &&
+      github.event_name == 'push' && !github.event.deleted &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+    runs-on: ubuntu-latest
+    environment: nuget.org
+    permissions:
+      id-token: write
     steps:
-      - name: Download Artifacts
-        id: download-artifacts
-        uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: NuGet
-      - name: Setup .NET Core
-        uses: actions/setup-dotnet@v3
+          path: ./artifacts
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - name: Push NuGet
-        run: |
-          dotnet nuget push ${{ steps.download-artifacts.outputs.download-path }}\*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_ORG_API_KEY }}
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push packages
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: >-
+          dotnet nuget push './artifacts/ZXing.Net.LiMa*.nupkg'
+          --source https://api.nuget.org/v3/index.json
+          --api-key "$NUGET_API_KEY" --skip-duplicate

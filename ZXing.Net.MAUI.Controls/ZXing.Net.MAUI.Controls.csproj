@@ -2,17 +2,18 @@
 	<PropertyGroup>
     <TargetFrameworks>net10.0;net10.0-android;net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
     <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041</TargetFrameworks>
-    <PackageId>ZXing.Net.Maui.Controls</PackageId>
-		<Title>ZXing.Net.MAUI Barcode Scanner for .NET MAUI</Title>
+    <PackageId>ZXing.Net.LiMa.Controls</PackageId>
+		<Title>ZXing.Net.LiMa Controls for .NET MAUI</Title>
+		<Description>Camera scanning and barcode generation controls for .NET MAUI.</Description>
 		<Authors>Redth</Authors>
 		<UseMaui>True</UseMaui>
 		<SingleProject>True</SingleProject>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<UseSystemResourceKeys>false</UseSystemResourceKeys>
 		<Copyright>Copyright © Redth</Copyright>
-		<PackageProjectUrl>https://github.com/redth/BigIslandBarcoding</PackageProjectUrl>
+		<PackageProjectUrl>https://github.com/nblockchain/ZXing.Net.LiMa</PackageProjectUrl>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-		<RepositoryUrl>https://github.com/redth/BigIslandBarcoding</RepositoryUrl>
+		<RepositoryUrl>https://github.com/nblockchain/ZXing.Net.LiMa</RepositoryUrl>
 		<AssemblyFileVersion>$(PackageVersion)</AssemblyFileVersion>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<DebugType>portable</DebugType>

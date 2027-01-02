@@ -1,4 +1,4 @@
-# ZXing.Net.MAUI
+# ZXing.Net.LiMa
 
 The successor to ZXing.Net.Mobile: barcode scanning and generation for .NET MAUI applications
 
@@ -6,11 +6,13 @@ The successor to ZXing.Net.Mobile: barcode scanning and generation for .NET MAUI
 
 ## Barcode Scanning
 
-### Install ZXing.Net.MAUI
+### Install ZXing.Net.LiMa
+
+The `ZXing.Net.LiMa` packages keep the original `ZXing.Net.MAUI` assembly names and `ZXing.Net.Maui` namespaces.
 
 For Linux, follow the [GTK4 setup](#linux-gtk4) instead of the two steps below.
 
-1. Install [ZXing.Net.Maui.Controls](https://www.nuget.org/packages/ZXing.Net.Maui.Controls) NuGet package on your .NET MAUI application
+1. Install [ZXing.Net.LiMa.Controls](https://www.nuget.org/packages/ZXing.Net.LiMa.Controls) NuGet package on your .NET MAUI application
 
 1. Make sure to initialize the plugin first in your `MauiProgram.cs`, see below
 
@@ -76,7 +78,7 @@ Windows is not supported at this time for barcode scanning. You can however use 
 
 #### Linux (GTK4)
 
-In your `net10.0` Linux app project, reference **`ZXing.Net.MAUI.Gtk4`** and [LiMa](https://www.nuget.org/packages/LiMa). The add-on brings in the existing `ZXing.Net.Maui.Controls` package, so shared views and XAML do not change. Keep both GTK4 references in the Linux project: the core and Controls packages alone do not pull in GTK or GirCore.
+In your `net10.0` Linux app project, reference **`ZXing.Net.LiMa.Gtk4`** and [LiMa](https://www.nuget.org/packages/LiMa). The add-on brings in the `ZXing.Net.LiMa.Controls` package, so shared views and XAML do not change. Keep both GTK4 references in the Linux project: the core and Controls packages alone do not pull in GTK or GirCore.
 
 Use `UseBarcodeReaderGtk4()` **instead of** `UseBarcodeReader()` in the Linux app:
 
@@ -91,7 +93,7 @@ builder
 
 This registers `BarcodeGeneratorView`, image generation and still-image decoding. Camera scanning is not supported: `BarcodeScanning.IsSupported` returns `false`, both camera views stay empty and no camera permission is requested.
 
-For **headless** generation or decoding, reference `ZXing.Net.MAUI.Gtk4` and call `GtkBarcodeImages.Register()` once at startup. Register before calling `BarcodeGenerator` or `BarcodeReader` and before creating any `BarcodeWriter` instances. This requires the native GdkPixbuf library, but not a display or a running MAUI application. `UseBarcodeReaderGtk4()` already does this for MAUI apps.
+For **headless** generation or decoding, reference `ZXing.Net.LiMa.Gtk4` and call `GtkBarcodeImages.Register()` once at startup. Register before calling `BarcodeGenerator` or `BarcodeReader` and before creating any `BarcodeWriter` instances. This requires the native GdkPixbuf library, but not a display or a running MAUI application. `UseBarcodeReaderGtk4()` already does this for MAUI apps.
 
 For more information on permissions, see the [Microsoft Docs](https://docs.microsoft.com/dotnet/maui/platform-integration/appmodel/permissions).
 

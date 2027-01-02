@@ -2,13 +2,13 @@
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<LiMaVersion>0.0.1--date20261230-0524.git-f648707</LiMaVersion>
-		<PackageId>ZXing.Net.MAUI.Gtk4</PackageId>
-		<Title>ZXing.Net.MAUI for GTK4</Title>
+		<PackageId>ZXing.Net.LiMa.Gtk4</PackageId>
+		<Title>ZXing.Net.LiMa for GTK4</Title>
 		<Description>Barcode generation and still-image decoding for .NET MAUI on Linux with GTK4.</Description>
 		<Authors>Redth</Authors>
 		<Copyright>Copyright © Redth</Copyright>
-		<PackageProjectUrl>https://github.com/redth/ZXing.Net.Maui</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/redth/ZXing.Net.Maui</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/nblockchain/ZXing.Net.LiMa</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/nblockchain/ZXing.Net.LiMa</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
